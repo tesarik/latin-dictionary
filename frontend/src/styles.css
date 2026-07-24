@@ -1,0 +1,526 @@
+/* Monochromatická paleta — bílá, černá a tóny šedé, bezpatkové písmo.
+   Odlišení nesou váha písma, velikost, kurzíva a odstín šedé.
+
+   Barva se objevuje jen na dvou místech a obojí je záměr:
+   1. hlášky — zelená/červená nesou význam („povedlo se" / „nepovedlo se"),
+      který šedá vyjádřit neumí,
+   2. primární akční tlačítka (Analyzovat, Export) — červená.
+   Jinam barvu nerozšiřuj: záložky, odznaky a štítky zůstávají černobílé. */
+:root {
+  --bg: #ffffff;
+  --fg: #18181b;
+  --muted: #71717a;
+  --faint: #a1a1aa;
+  --card: #fafafa;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  /* „Accent" je v monochromu prostě černá — pro primární tlačítka a aktivní stavy. */
+  --accent: #18181b;
+  --accent-fg: #ffffff;
+  /* Primární akční tlačítka. Bílý text na tomhle odstínu má kontrast ~5.9:1. */
+  --action: #b91c1c;
+  --action-hover: #911616;
+  /* Sémantické barvy — pouze pro .message */
+  --ok: #15803d;
+  --ok-bg: #f0fdf4;
+  --ok-border: #bbf7d0;
+  --err: #b91c1c;
+  --err-bg: #fef2f2;
+  --err-border: #fecaca;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+.app header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app h1 {
+  font-size: 31px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* Druhé slovo názvu — v monochromu ho odliší váha a odstín, ne barva. */
+.app h1 span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Latinský podtitul — kurzíva jako na titulním listu, ale bezpatková. */
+.subtitle {
+  font-style: italic;
+  font-size: 15px;
+  color: var(--faint);
+  letter-spacing: 0.01em;
+}
+
+/* --- záložky --------------------------------------------------------------- */
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.tabs button {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 9px 16px;
+  margin-bottom: -1px;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.tabs button:hover:not(:disabled) {
+  background: none;
+  color: var(--fg);
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--fg);
+  font-weight: 500;
+  border-bottom-color: var(--fg);
+}
+
+.tabs .count {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 2px 8px;
+  font-size: 13px;
+  border-radius: 999px;
+  background: var(--border);
+  color: var(--muted);
+}
+
+.tabs button[aria-selected='true'] .count {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+/* --- vstup a tlačítka ------------------------------------------------------ */
+
+.input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.input-row input {
+  flex: 1;
+  padding: 13px 15px;
+  font-size: 19px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: inherit;
+}
+
+.input-row input::placeholder {
+  color: var(--faint);
+}
+
+.input-row input:focus {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
+  border-color: var(--fg);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 10px 16px;
+  border-radius: 4px;
+  transition: background 0.1s ease, border-color 0.1s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--card);
+  border-color: var(--muted);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--action);
+  color: var(--accent-fg);
+  border-color: var(--action);
+  font-weight: 500;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+}
+
+button.primary:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* --- hlášky --------------------------------------------------------------- */
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px 11px 15px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+
+.message.error {
+  background: var(--err-bg);
+  border-color: var(--err-border);
+  color: var(--err);
+}
+
+.message.success {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok);
+}
+
+.message .close {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: inherit;
+  opacity: 0.6;
+  font-size: 20px;
+  line-height: 1;
+  padding: 1px 7px 3px;
+  margin: -2px -3px -2px 0;
+}
+
+.message .close:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.07);
+  border-color: transparent;
+  opacity: 1;
+}
+
+/* --- karta analýzy -------------------------------------------------------- */
+
+.word-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+
+.word-card .lemma {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+
+.word-card .principal {
+  font-size: 17px;
+  font-style: italic;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+.word-card .row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 13px;
+  background: var(--card);
+  color: var(--muted);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.tag.pos {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+
+.translation {
+  font-size: 19px;
+  margin: 14px 0 10px;
+}
+
+.example {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.example .latin {
+  font-style: italic;
+}
+
+.example .cs {
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 15px;
+}
+
+/* Poznámka k nejednoznačnosti tvaru — odlišená pruhem, ne barvou. */
+.notes {
+  margin-top: 12px;
+  padding: 9px 13px;
+  background: var(--card);
+  border-left: 3px solid var(--muted);
+  font-size: 15px;
+  color: var(--muted);
+  border-radius: 0 4px 4px 0;
+}
+
+/* --- slovník -------------------------------------------------------------- */
+
+.dictionary {
+  margin-top: 0;
+}
+
+.dictionary .toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dictionary .search {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 13px;
+  font-size: 17px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.dictionary .search::placeholder {
+  color: var(--faint);
+}
+
+.dictionary .search:focus {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
+  border-color: var(--fg);
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entry {
+  border-bottom: 1px solid var(--border);
+}
+
+.entry:first-child {
+  border-top: 1px solid var(--border);
+}
+
+/* Abecední oddělovač mezi skupinami hesel. */
+.letter {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--faint);
+  padding: 18px 16px 5px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: -1px;
+}
+
+.entry:first-child .letter {
+  padding-top: 8px;
+}
+
+/* Řádek hesla. Je to <button>, aby šel detail odklopit i z klávesnice. */
+.entry-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 2px 28px;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 12px 16px 12px 30px;
+  position: relative;
+  transition: background 0.1s ease;
+}
+
+.entry-main:not(.static) {
+  cursor: pointer;
+}
+
+.entry-main:not(.static):hover {
+  background: var(--card);
+  border-color: transparent;
+}
+
+.entry-main:not(.static)::before {
+  content: '›';
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  color: var(--faint);
+  transition: transform 0.15s ease;
+}
+
+.entry-main[aria-expanded='true']::before {
+  transform: rotate(90deg);
+  color: var(--fg);
+}
+
+.entry-main .latin {
+  min-width: 0;
+}
+
+.entry .head {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.entry .variants {
+  display: block;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.entry .czech {
+  min-width: 0;
+}
+
+.entry .sense {
+  display: block;
+  font-size: 17px;
+}
+
+/* Kategorie platné pro heslo (deklinace, rod, konjugace) — ne pro zadaný tvar. */
+.entry .grammar {
+  display: block;
+  font-size: 13px;
+  color: var(--faint);
+  letter-spacing: 0.02em;
+}
+
+/* Odklopený detail — příkladová věta a poznámka k nejednoznačnosti tvaru. */
+.entry-detail {
+  padding: 0 16px 16px 30px;
+  background: var(--card);
+}
+
+.entry-detail .example {
+  margin: 0 0 8px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.entry-detail .example .latin,
+.entry-detail .example .cs {
+  display: block;
+}
+
+.entry-detail .notes {
+  margin: 0;
+  background: var(--bg);
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: 17px;
+  padding: 36px;
+  font-style: italic;
+}
+
+/* --- spinner -------------------------------------------------------------- */
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--accent-fg);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 7px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- responzivita --------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .entry-main {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .entry .sense {
+    font-size: 16px;
+  }
+}
