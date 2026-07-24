@@ -7,6 +7,11 @@ projekt používá [semantické verzování](https://semver.org/lang/cs/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Poškozený `dictionary.json` už nevede ke ztrátě dat.** `load_dictionary()` dřív tiše vrátil prázdný slovník, kdykoli se soubor nepodařilo přečíst jako JSON se seznamem hesel — a první další uložení ho přepsalo. Teď se soubor odloží vedle jako `dictionary.json.corrupt-<datum>` a chyba se ohlásí uživateli včetně názvu záložního souboru. Na původní cestě soubor nezůstane, takže další požadavek vrátí prázdný slovník a aplikace jede dál; chyba se objeví jednou.
+- Když slovník existuje, ale nejde přečíst (typicky práva), `load_dictionary()` vyhodí chybu místo tichého prázdného slovníku. Soubor se v tom případě **nepřesouvá** — nedá se přečíst, takže se s ním nemanipuluje.
+
 ## [0.1.0] — 2026-07-24
 
 První vydání — analýza latinského slova v libovolném tvaru přes Claude API, slovník na vlastní záložce a export do Anki.

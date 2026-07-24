@@ -159,6 +159,6 @@ Ověření po nasazení:
 ## Co aplikace **nedělá** (záměrně)
 
 - Žádné uživatelské účty / autentizace. Pokud potřeba, řeší se na úrovni hostingu (HTTP Basic, IP whitelist) nebo lze později doplnit jednoduchý heslový gate v `setup_cors()`.
-- Žádná databáze. JSON soubor stačí pro typický rozsah (stovky až tisíce slov). Pokud bude potřeba víc, přepnout na SQLite (PDO, bez extension navíc).
+- Žádná databáze. JSON soubor stačí pro typický rozsah (stovky až tisíce slov). Pokud bude potřeba víc, přepnout na SQLite (PDO, bez extension navíc). `load_dictionary()` nikdy nevrací prázdný slovník jako náhradu za nečitelná data — poškozený soubor odloží na `dictionary.json.corrupt-<datum>` a vyhodí chybu, protože tichý prázdný slovník by první další uložení přepsalo. Tuhle pojistku nerozbíjej.
 - Žádný `.apkg` Anki balíček — jen TSV. `.apkg` by vyžadoval SQLite + ZIP + binární media handling, což na sdíleném PHP hostingu bývá křehké.
 - Žádné automatické dohledávání citací z klasických autorů. LLM si může vymyslet ilustrativní větu — to je úmysl, ne chyba.
