@@ -19,14 +19,52 @@ function load_dictionary(): array
         return ['entries' => []];
     }
     $raw = file_get_contents($path);
-    if ($raw === false || trim($raw) === '') {
+    if ($raw === false) {
+        // Soubor existuje, ale nejde přečíst (typicky práva). Vrátit prázdný
+        // slovník by znamenalo, že ho první další uložení přepíše.
+        throw new RuntimeException(
+            'Slovník ' . basename($path) . ' existuje, ale nejde přečíst. '
+            . 'Zkontroluj práva k souboru. Kvůli ochraně dat se nic neuloží.'
+        );
+    }
+    if (trim($raw) === '') {
         return ['entries' => []];
     }
     $data = json_decode($raw, true);
     if (!is_array($data) || !isset($data['entries']) || !is_array($data['entries'])) {
-        return ['entries' => []];
+        // Soubor není prázdný, ale nedá se přečíst jako slovník. Tichý návrat
+        // prázdného slovníku by vedl ke ztrátě dat: první další uložení by
+        // soubor přepsalo. Odložíme ho tedy vedle a chybu ohlásíme.
+        //
+        // Po odložení už na původní cestě soubor není, takže další zavolání
+        // vrátí prázdný slovník a aplikace jede dál — chyba se objeví jednou.
+        $quarantined = quarantine_dictionary($path);
+        $where = $quarantined === null
+            ? 'Přesunout ho vedle se ale nepodařilo, zkontroluj práva ke složce.'
+            : 'Původní obsah je zachovaný v ' . basename($quarantined) . '.';
+        throw new RuntimeException(
+            'Slovník ' . basename($path) . ' je poškozený (není to platný JSON '
+            . 'se seznamem hesel). ' . $where
+        );
     }
     return $data;
+}
+
+/**
+ * Odloží poškozený slovník vedle původního souboru a vrátí novou cestu,
+ * nebo null, když přesun nešel.
+ *
+ * Nepřepisuje: kdyby ve stejné sekundě přišlo víc požadavků, přidá pořadové
+ * číslo.
+ */
+function quarantine_dictionary(string $path): ?string
+{
+    $stamp = date('Y-m-d-His');
+    $target = $path . '.corrupt-' . $stamp;
+    for ($i = 2; file_exists($target); $i++) {
+        $target = $path . '.corrupt-' . $stamp . '-' . $i;
+    }
+    return @rename($path, $target) ? $target : null;
 }
 
 function save_dictionary(array $data): void
