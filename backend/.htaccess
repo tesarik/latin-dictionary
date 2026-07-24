@@ -1,0 +1,4 @@
+# Schovej .env před přímým HTTP přístupem.
+<FilesMatch "^\.env">
+  Require all denied
+</FilesMatch>
