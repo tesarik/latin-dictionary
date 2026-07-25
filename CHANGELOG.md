@@ -7,6 +7,10 @@ projekt používá [semantické verzování](https://semver.org/lang/cs/).
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-07-25
+
+Opravné vydání — ztráta dat u poškozeného slovníku a rozbité rozvržení na mobilu.
+
 ### Fixed
 
 - **Tlačítko „Analyzovat" přetékalo mimo obrazovku na mobilu.** Vstupní pole je flex položka s výchozím `min-width: auto`, takže se nezmenšilo pod svou vlastní šířku (`input` má implicitní `size=20`, tj. ~297 px) a tlačítko vytlačilo ven — na displeji širokém 390 px končilo na 442 px, celá stránka se posouvala do stran. Řeší `min-width: 0` na vstupním poli.
@@ -75,5 +79,6 @@ Projekt začal v květnu 2026 jako `latin-agent` s frontendem v JS/JSX a teplou 
 - tlačítko exportu přejmenované z „Export Anki (CSV)" na „Export do Anki" — export je TSV, ne CSV
 - opraveno: `api.ts` hlásí chybu, když endpoint vrátí se statusem 2xx něco jiného než JSON (typicky PHP fatal vypsaný jako HTML). Dřív se vracel objekt `Response`, což se projevilo až jako tiše prázdný slovník bez hlášky.
 
-[Unreleased]: ../../compare/0.1.0...HEAD
+[Unreleased]: ../../compare/0.1.1...HEAD
+[0.1.1]: ../../compare/0.1.0...0.1.1
 [0.1.0]: ../../releases/tag/0.1.0
