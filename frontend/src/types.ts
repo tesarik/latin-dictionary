@@ -84,3 +84,27 @@ export interface SaveResponse {
   id: string
   entry: DictionaryEntry
 }
+
+/**
+ * Jedno slovo přečtené z fotky — odpověď `POST /api/extract.php`.
+ *
+ * Je to jen náhled pro výběr, ne plná analýza: `lemma` slouží k porovnání
+ * s existujícím slovníkem, `glossCs` k rozhodnutí, jestli slovo uložit.
+ * Plnou analýzu obstará až `analyze.php` pro vybraná slova.
+ */
+export interface ExtractedWord {
+  /** Tvar tak, jak stojí v textu. */
+  form: string
+  lemma: string
+  partOfSpeech?: PartOfSpeech
+  /** Velmi krátký český význam, 1–3 slova. */
+  glossCs?: string
+  /** Model si čtením nebyl jistý — stojí za kontrolu proti fotce. */
+  uncertain?: boolean
+}
+
+export interface ExtractResponse {
+  /** Přepis celého latinského textu z fotky; může být prázdný. */
+  textLatin: string
+  words: ExtractedWord[]
+}

@@ -3,10 +3,11 @@ import WordInput from './components/WordInput'
 import WordCard from './components/WordCard'
 import Dictionary from './components/Dictionary'
 import Message from './components/Message'
+import PhotoImport from './components/PhotoImport'
 import { api } from './api'
 import type { Analysis, DictionaryEntry } from './types'
 
-type Tab = 'analyza' | 'slovnik'
+type Tab = 'analyza' | 'fotka' | 'slovnik'
 
 /** V `catch` je chyba typu `unknown` — vytáhne z ní čitelnou hlášku. */
 function errorMessage(err: unknown): string {
@@ -87,6 +88,13 @@ export default function App() {
         </button>
         <button
           role="tab"
+          aria-selected={tab === 'fotka'}
+          onClick={() => setTab('fotka')}
+        >
+          Z fotky
+        </button>
+        <button
+          role="tab"
           aria-selected={tab === 'slovnik'}
           onClick={() => setTab('slovnik')}
         >
@@ -97,14 +105,23 @@ export default function App() {
       {error && <Message kind="error" text={error} onClose={() => setError('')} />}
       {info && <Message kind="success" text={info} onClose={() => setInfo('')} />}
 
-      {tab === 'analyza' ? (
+      {tab === 'analyza' && (
         <>
           <WordInput onAnalyze={handleAnalyze} loading={loading} />
           <WordCard data={analysis} />
         </>
-      ) : (
-        <Dictionary entries={entries} />
       )}
+
+      {tab === 'fotka' && (
+        <PhotoImport
+          entries={entries}
+          onSaved={loadDictionary}
+          onError={setError}
+          onInfo={setInfo}
+        />
+      )}
+
+      {tab === 'slovnik' && <Dictionary entries={entries} />}
     </div>
   )
 }

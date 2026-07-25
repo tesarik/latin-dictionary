@@ -1,4 +1,9 @@
-import type { Analysis, DictionaryResponse, SaveResponse } from './types'
+import type {
+  Analysis,
+  DictionaryResponse,
+  ExtractResponse,
+  SaveResponse,
+} from './types'
 
 // V dev je import.meta.env.BASE_URL '/', v prod např. '/latin-dictionary/'.
 // BASE tedy vychází '/api' v dev a '/latin-dictionary/api' na hostingu.
@@ -32,6 +37,12 @@ async function request<T>(path: string, opts: RequestInit = {}): Promise<T> {
 export const api = {
   analyze: (word: string): Promise<Analysis> =>
     request('/analyze.php', { method: 'POST', body: JSON.stringify({ word }) }),
+  /** `image` je base64 bez hlavičky data URL. */
+  extract: (image: string, mediaType: string): Promise<ExtractResponse> =>
+    request('/extract.php', {
+      method: 'POST',
+      body: JSON.stringify({ image, mediaType }),
+    }),
   dictionary: (): Promise<DictionaryResponse> => request('/dictionary.php'),
   save: (entry: Analysis): Promise<SaveResponse> =>
     request('/save.php', { method: 'POST', body: JSON.stringify(entry) }),
