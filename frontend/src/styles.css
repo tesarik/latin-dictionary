@@ -142,6 +142,9 @@ code {
 
 .input-row input {
   flex: 1;
+  /* Bez min-width:0 se flex položka nezmenší pod svou vlastní šířku (input má
+     výchozí size=20, tj. ~297 px) a vytlačí tlačítko mimo obrazovku. */
+  min-width: 0;
   padding: 13px 15px;
   font-size: 19px;
   border: 1px solid var(--border-strong);
@@ -227,15 +230,22 @@ button.primary:focus-visible {
 
 .message .close {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Dotykový cíl 44 px podle doporučení pro mobil; samotný křížek zůstává
+     malý. Záporné okraje drží výšku pruhu na původní hodnotě. */
+  width: 44px;
+  height: 44px;
+  margin: -11px -10px -11px 0;
+  padding: 0;
   background: none;
   border: none;
-  border-radius: 3px;
+  border-radius: 4px;
   color: inherit;
   opacity: 0.6;
   font-size: 20px;
   line-height: 1;
-  padding: 1px 7px 3px;
-  margin: -2px -3px -2px 0;
 }
 
 .message .close:hover:not(:disabled) {
@@ -522,5 +532,34 @@ button.primary:focus-visible {
   }
   .entry .sense {
     font-size: 16px;
+  }
+
+  /* Hledání a export přes celou šířku — jinak se export zalomí na vlastní
+     řádek a zůstane osamocený vlevo. */
+  .dictionary .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dictionary .toolbar a {
+    display: block;
+  }
+  .dictionary .toolbar a button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .app {
+    padding: 24px 16px 64px;
+  }
+
+  /* Na úzkém displeji dostane vstupní pole celou šířku a tlačítko jde pod něj. */
+  .input-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app h1 {
+    font-size: 27px;
   }
 }
