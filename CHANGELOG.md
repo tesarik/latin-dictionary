@@ -9,8 +9,14 @@ projekt používá [semantické verzování](https://semver.org/lang/cs/).
 
 ### Fixed
 
+- **Tlačítko „Analyzovat" přetékalo mimo obrazovku na mobilu.** Vstupní pole je flex položka s výchozím `min-width: auto`, takže se nezmenšilo pod svou vlastní šířku (`input` má implicitní `size=20`, tj. ~297 px) a tlačítko vytlačilo ven — na displeji širokém 390 px končilo na 442 px, celá stránka se posouvala do stran. Řeší `min-width: 0` na vstupním poli.
+- Zavírací křížek u hlášky měl dotykový cíl 25×24 px. Teď má 44×44 px; samotný křížek zůstal stejně velký a výška pruhu se nezměnila.
 - **Poškozený `dictionary.json` už nevede ke ztrátě dat.** `load_dictionary()` dřív tiše vrátil prázdný slovník, kdykoli se soubor nepodařilo přečíst jako JSON se seznamem hesel — a první další uložení ho přepsalo. Teď se soubor odloží vedle jako `dictionary.json.corrupt-<datum>` a chyba se ohlásí uživateli včetně názvu záložního souboru. Na původní cestě soubor nezůstane, takže další požadavek vrátí prázdný slovník a aplikace jede dál; chyba se objeví jednou.
 - Když slovník existuje, ale nejde přečíst (typicky práva), `load_dictionary()` vyhodí chybu místo tichého prázdného slovníku. Soubor se v tom případě **nepřesouvá** — nedá se přečíst, takže se s ním nemanipuluje.
+
+### Changed
+
+- Mobilní rozvržení: pod 640 px se nástrojová lišta slovníku skládá pod sebe a export je přes celou šířku (dřív se zalomil na vlastní řádek a zůstal osamocený vlevo). Pod 480 px jde tlačítko „Analyzovat" pod vstupní pole, obojí přes celou šířku, a zmenší se okraje stránky i velikost názvu.
 
 ## [0.1.0] — 2026-07-24
 
