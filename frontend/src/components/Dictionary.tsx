@@ -1,21 +1,10 @@
 import { useMemo, useState } from 'react'
 import { api } from '../api'
-import { lemmaTags } from '../grammar'
+import { baseForm, lemmaTags } from '../grammar'
 import type { DictionaryEntry } from '../types'
 
 interface DictionaryProps {
   entries: DictionaryEntry[]
-}
-
-/**
- * Základní tvar hesla. Model vrací `lemma` jako citační zápis — u substantiv
- * „nominativ, genitiv" (`puella, puellae`), u adjektiv tři rody
- * (`bonus, bona, bonum`). Do rejstříku patří jen první člen; zbytek zápisu
- * nese řádek variant.
- */
-function baseForm(lemma: string): string {
-  const [first] = lemma.split(',')
-  return (first ?? lemma).trim() || lemma
 }
 
 /** Písmeno pro abecední oddělovač — bez makronů a diakritiky. */

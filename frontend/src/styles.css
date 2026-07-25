@@ -440,35 +440,41 @@ button.primary:focus-visible {
   color: var(--fg);
 }
 
-.entry-main .latin {
+.entry-main .latin,
+.extracted-word .latin {
   min-width: 0;
 }
 
-.entry .head {
+.entry .head,
+.extracted-word .head {
   display: block;
   font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.entry .variants {
+.entry .variants,
+.extracted-word .variants {
   display: block;
   font-size: 14px;
   font-style: italic;
   color: var(--muted);
 }
 
-.entry .czech {
+.entry .czech,
+.extracted-word .czech {
   min-width: 0;
 }
 
-.entry .sense {
+.entry .sense,
+.extracted-word .sense {
   display: block;
   font-size: 17px;
 }
 
 /* Kategorie platné pro heslo (deklinace, rod, konjugace) — ne pro zadaný tvar. */
-.entry .grammar {
+.entry .grammar,
+.extracted-word .grammar {
   display: block;
   font-size: 13px;
   color: var(--faint);
@@ -495,6 +501,141 @@ button.primary:focus-visible {
 .entry-detail .notes {
   margin: 0;
   background: var(--bg);
+}
+
+/* --- import z fotky ------------------------------------------------------- */
+
+.photo-start {
+  text-align: center;
+  padding: 40px 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+}
+
+.hint {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+.photo-start .hint {
+  margin-inline: auto;
+}
+
+.photo-busy {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  padding: 40px 16px;
+  color: var(--muted);
+}
+
+.photo-review-head {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.photo-preview {
+  width: 132px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: block;
+}
+
+.photo-review-head .hint {
+  margin-top: 0;
+}
+
+.photo-actions,
+.photo-submit {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.photo-submit {
+  margin-top: 18px;
+}
+
+.extracted {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.extracted-word {
+  border-bottom: 1px solid var(--border);
+}
+
+.extracted-word label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 2px 16px;
+  align-items: baseline;
+  padding: 11px 16px;
+  cursor: pointer;
+}
+
+.extracted-word label:hover {
+  background: var(--card);
+}
+
+.extracted-word input[type='checkbox'] {
+  grid-row: span 2;
+  align-self: center;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Slovo, které už ve slovníku je — ztlumené a nevybratelné. */
+.extracted-word.known label {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.extracted-word.known label:hover {
+  background: none;
+}
+
+.extracted-word .uncertain {
+  color: var(--err);
+}
+
+.photo-transcript {
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.photo-transcript summary {
+  cursor: pointer;
+}
+
+.photo-transcript pre {
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-style: italic;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  overflow-x: auto;
+}
+
+/* Spinner na světlém pozadí (mimo primární tlačítko). */
+.spinner.dark {
+  border-color: var(--border);
+  border-top-color: var(--fg);
 }
 
 .empty {

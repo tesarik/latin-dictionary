@@ -7,6 +7,21 @@ projekt používá [semantické verzování](https://semver.org/lang/cs/).
 
 ## [Unreleased]
 
+### Added
+
+- **Import slovíček z fotky.** Nová záložka „Z fotky": vyfotíš stránku s latinským textem, aplikace z ní přečte slova a ty zaškrtneš, která se mají rozebrat a uložit.
+- `backend/api/extract.php` + `call_claude_vision()` v `lib/claude.php` — obrázek jde do modelu jako `image` blok kódovaný base64. Endpoint hlídá formát (JPEG/PNG/GIF/WebP), velikost (6 MB base64) i platnost kódování a umí přijmout i celé data URL.
+- `frontend/src/components/PhotoImport.tsx` — `<input capture="environment">` otevře na mobilu rovnou fotoaparát; obrázek se **v prohlížeči** zmenší přes canvas na 2576 px delší hrany a překóduje na JPEG.
+- Slova, která už ve slovníku jsou, se v seznamu ztlumí a nejdou vybrat (porovnává se základní tvar lemmatu bez ohledu na velikost písmen). Model označuje nejistá čtení, ta jsou v seznamu vyznačená.
+- `baseForm()` a `lemmaKey()` v `grammar.ts` — sdílené mezi rejstříkem a importem z fotky.
+
+### Changed
+
+- **Default model je `claude-sonnet-5`** (dřív `claude-sonnet-4-6`). Důvod je vysoké rozlišení obrázků: 2576 px na delší hraně proti 1568 px, což je u vyfoceného textu znát.
+- **`max_tokens` navýšeno na 4000 (analýza) a 8000 (čtení fotky).** Sonnet 5 má adaptivní myšlení zapnuté, když se parametr `thinking` neuvede — na Sonnetu 4.6 to znamenalo naopak žádné myšlení. Protože `max_tokens` je strop na myšlení i odpověď dohromady, původních 1200 by JSON odpověď uřízlo uprostřed.
+- `output_config.effort` nastaven explicitně: `low` pro rozbor jednoho tvaru, `medium` pro čtení fotky. Drží cenu dole u úloh, kde vysoké úsilí nic nepřidá.
+- `lib/claude.php` refaktorován: volání API je v `anthropic_request()`, čtení textu z odpovědi v `response_text()` (přeskočí blok `thinking` a u oříznuté odpovědi hlásí srozumitelnou chybu místo parse erroru).
+
 ## [0.1.1] — 2026-07-25
 
 Opravné vydání — ztráta dat u poškozeného slovníku a rozbité rozvržení na mobilu.

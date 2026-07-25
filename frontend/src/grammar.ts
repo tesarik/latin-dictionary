@@ -1,4 +1,4 @@
-// Překlad gramatických kódů na české zkratky.
+// Práce s latinskými tvary a gramatickými kódy.
 //
 // Kódy definuje systémový prompt v `backend/lib/claude.php` a jsou jediná
 // „pravda". Tenhle modul je jediné místo ve frontendu, kde se mapují na češtinu
@@ -15,6 +15,26 @@ import type {
   Tense,
   Voice,
 } from './types'
+
+/**
+ * Základní tvar hesla. Model vrací `lemma` jako citační zápis — u substantiv
+ * „nominativ, genitiv" (`puella, puellae`), u adjektiv tři rody
+ * (`bonus, bona, bonum`). Do rejstříku patří jen první člen.
+ */
+export function baseForm(lemma: string): string {
+  const [first] = lemma.split(',')
+  return (first ?? lemma).trim() || lemma
+}
+
+/**
+ * Klíč pro porovnání dvou lemmat. Backend deduplikuje podle celého lemmatu, ale
+ * pro porovnání napříč dvěma různými voláními modelu je celý citační zápis
+ * křehký (`rosa, rosae` vs `rosa, rosae (f)`), proto se srovnává jen základní
+ * tvar bez ohledu na velikost písmen.
+ */
+export function lemmaKey(lemma: string): string {
+  return baseForm(lemma).toLowerCase()
+}
 
 export const POS_CS: Record<PartOfSpeech, string> = {
   noun: 'substantivum',

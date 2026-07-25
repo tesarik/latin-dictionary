@@ -32,19 +32,21 @@ latin-dictionary/
 │   ├── tsconfig.app.json            # src/ — strict, noUncheckedIndexedAccess
 │   ├── tsconfig.node.json           # vite.config.ts
 │   └── src/
-│       ├── App.tsx                  # záložky Analýza/Slovník, stav, propojení API
+│       ├── App.tsx                  # záložky Analýza/Z fotky/Slovník, stav, propojení API
 │       ├── api.ts                   # typovaný fetch wrapper kolem /api/*.php
 │       ├── types.ts                 # Analysis, DictionaryEntry, kódové uniony
-│       ├── grammar.ts               # kódy → české zkratky, formTags/lemmaTags
+│       ├── grammar.ts               # kódy → zkratky, formTags/lemmaTags, baseForm
 │       ├── styles.css               # vlastní CSS, žádný framework
 │       └── components/
 │           ├── WordInput.tsx        # vstupní pole
 │           ├── WordCard.tsx         # výsledek analýzy (ukládá se automaticky)
+│           ├── PhotoImport.tsx      # import z fotky (přepis → výběr → analýza)
 │           ├── Message.tsx          # zelená/červená hláška se zavíráním
 │           └── Dictionary.tsx       # rejstřík hesel (read-only), hledání, export
 └── backend/         # čisté PHP 8, žádné Composer závislosti
     ├── api/         # veřejné HTTP endpointy
     │   ├── analyze.php       (POST {word})        → analýza slova přes Claude
+    │   ├── extract.php       (POST {image})       → přečte latinská slova z fotky
     │   ├── dictionary.php    (GET)                → načti slovník
     │   ├── save.php          (POST entry)         → upsert podle lemma
     │   ├── delete.php        (POST {id})
@@ -83,11 +85,14 @@ latin-dictionary/
 
 **11. Frontend je TypeScript ve `strict` režimu.** `src/types.ts` zrcadlí schéma ze systémového promptu v `lib/claude.php` — když se mění prompt, musí se změnit i typy (a naopak). Data ale přicházejí z LLM přes netypovaný JSON, takže typy jsou **kontrakt, ne garance**: pole gramatických kategorií jsou volitelná i nullable a překlad kódů na českou zkratku (`label()` v `grammar.ts`) má fallback pro hodnotu mimo schéma. Před commitem pouštěj `npm run typecheck` (`npm run build` ho spouští automaticky).
 
+**12. Import z fotky je dvoufázový a je to záměr.** `extract.php` vrátí z fotky jen přehled slov (tvar, lemma, krátký význam), teprve vybraná projdou běžnou `analyze.php`. Nespojuj to do jednoho volání: plná analýza celé stránky se nevejde do limitu tokenů, platilo by se i za slova, která už ve slovníku jsou, a špatně přečtené slovo by se uložilo bez možnosti opravy. Obrázek se zmenšuje **v prohlížeči** (canvas v `PhotoImport.tsx`) — GD extension na sdíleném hostingu není zaručená a base64 by jinak narazil na `post_max_size`.
+
 ## LLM model
 
-Default model je `claude-sonnet-4-6` (konfigurovatelné v `.env` přes `ANTHROPIC_MODEL`). Pokud se model změní, prozkoumat:
-- udržet system prompt ve `lib/claude.php` aktualizovaný se schématem, které frontend očekává (`WordCard.tsx` čte `lemma`, `principalParts`, `grammaticalCategories.*`, `translationCs`, `exampleLatin`, `exampleCs`, `notes`)
-- `max_tokens` = 1200 obvykle stačí; pokud se objeví ořezané JSON odpovědi, navýšit
+Default model je `claude-sonnet-5` (konfigurovatelné v `.env` přes `ANTHROPIC_MODEL`). Vybraný kvůli vysokému rozlišení obrázků — 2576 px na delší hraně proti 1568 px u Sonnetu 4.6, což je u vyfoceného textu znát. Pokud se model změní, prozkoumat:
+- udržet system prompty ve `lib/claude.php` aktualizované se schématem, které frontend očekává (`WordCard.tsx` čte `lemma`, `principalParts`, `grammaticalCategories.*`, `translationCs`, `exampleLatin`, `exampleCs`, `notes`; `PhotoImport.tsx` čte `textLatin` a `words[]`)
+- **`max_tokens` je strop na myšlení I odpověď dohromady.** Sonnet 5 má adaptivní myšlení zapnuté, když se parametr `thinking` neuvede — na Sonnetu 4.6 to znamenalo naopak žádné myšlení, takže těsný limit uřízne JSON uprostřed. Proto je `max_tokens` 4000 pro analýzu a 8000 pro čtení fotky a `response_text()` hlásí oříznutí srozumitelnou hláškou místo záhadného parse erroru.
+- `output_config.effort` drží cenu dole: `low` pro rozbor jednoho tvaru (dobře vymezená úloha), `medium` pro čtení fotky (těžší). Při změně modelu ověř, že jsou úrovně podporované.
 
 ## Dev workflow
 
